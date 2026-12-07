@@ -44,30 +44,27 @@
         .logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            font-size: 20px;
-            font-weight: bold;
-            color: #ffffff;
             text-decoration: none;
-            letter-spacing: 1px;
-            white-space: nowrap;
+            min-width: 0;
         }
 
+        /* navbar brand-er logo ar text ek sathe balanced thakbe */
         .logo-badge {
-            width: 80px;
-            height: 80px;
-            border-radius: 8px;
+            width: clamp(150px, 13vw, 176px);
+            height: 64px;
+            flex: 0 0 clamp(150px, 13vw, 176px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
+            overflow: hidden;
         }
 
         .logo-badge img {
             width: 100%;
             height: 100%;
             object-fit: contain;
-            border-radius: inherit;
+            object-position: left center;
+            display: block;
         }
 
         .nav-links {
@@ -906,11 +903,12 @@
             display: none;
             position: fixed;
             inset: 0;
-            background-color: rgba(0, 0, 0, 0.75);
+            background-color: rgba(7, 17, 31, 0.68);
             z-index: 200;
             align-items: center;
             justify-content: center;
             padding: 16px;
+            backdrop-filter: blur(4px);
         }
 
         .modal-backdrop.open {
@@ -918,13 +916,14 @@
         }
 
         .modal-box {
-            background-color: #0d1b2a;
-            border: 1px solid #155e75;
+            background-color: #ffffff;
+            border: 1px solid #bfdbfe;
             border-radius: 14px;
             width: 100%;
             max-width: 440px;
             padding: 26px;
             position: relative;
+            box-shadow: 0 24px 64px rgba(2, 6, 23, 0.3);
         }
 
         .close-btn {
@@ -933,25 +932,25 @@
             right: 16px;
             background: none;
             border: none;
-            color: #b8c7d9;
+            color: #64748b;
             font-size: 22px;
             cursor: pointer;
         }
 
         .close-btn:hover {
-            color: #ffffff;
+            color: #075985;
         }
 
         .modal-box h3 {
             font-size: 22px;
             line-height: 1.2;
             margin-bottom: 8px;
-            color: #ffffff;
+            color: #0f172a;
         }
 
         .modal-box p {
             font-size: 14px;
-            color: #b8cbdc;
+            color: #475569;
             margin-bottom: 18px;
         }
 
@@ -962,32 +961,33 @@
         .form-group label {
             display: block;
             font-size: 14px;
-            color: #a5f3fc;
+            color: #075985;
             margin-bottom: 5px;
         }
 
         .form-group input,
         .form-group textarea {
             width: 100%;
-            background-color: #07111f;
-            border: 1px solid #21445e;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
             padding: 10px 12px;
-            color: #ffffff;
+            color: #0f172a;
             font-size: 14px;
             font-family: inherit;
         }
 
         .form-group input::placeholder,
         .form-group textarea::placeholder {
-            color: #b8cbdc;
+            color: #64748b;
             opacity: 1;
         }
 
         .form-group input:focus,
         .form-group textarea:focus {
             outline: none;
-            border-color: #06b6d4;
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
         }
 
         /* form submit-er porer message */
@@ -1044,6 +1044,14 @@
             .nav-bar {
                 grid-template-columns: minmax(0, 1fr) auto;
                 gap: 16px;
+                height: 64px;
+            }
+
+            /* mobile-e brand compact thakbe, menu button push hobe na */
+            .logo-badge {
+                width: clamp(118px, 31vw, 136px);
+                height: 56px;
+                flex-basis: clamp(118px, 31vw, 136px);
             }
 
             .nav-links,
@@ -1144,6 +1152,12 @@
 
         @media (max-width: 480px) {
             /* phone-e About ar Contact-er lekha majkhane thakbe */
+            .logo-badge {
+                width: 118px;
+                height: 56px;
+                flex-basis: 118px;
+            }
+
             .footer-grid > div {
                 text-align: center;
             }

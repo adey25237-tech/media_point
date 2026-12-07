@@ -1,7 +1,7 @@
 const menuBtn = document.getElementById("menuBtn");
 const mobileMenu = document.getElementById("mobileMenu");
 const navigationLinks = document.querySelectorAll(".nav-links a, .mobile-menu a");
-const navigationSections = ["home", "services", "work", "about"]
+const navigationSections = ["home", "services", "work", "team", "about"]
     .map(function (id) {
         return document.getElementById(id);
     });
@@ -11,6 +11,10 @@ const modalTitle = document.getElementById("modalTitle");
 const closeModalBtn = document.getElementById("closeModalBtn");
 const inquiryForm = document.getElementById("inquiryForm");
 const toastBox = document.getElementById("toastBox");
+const formSubmissionFrame = document.getElementById("formSubmissionFrame");
+const submissionNonceInput = document.getElementById("submissionNonce");
+const formSubmitButton = inquiryForm.querySelector('button[type="submit"]');
+const googleSheetsWebAppUrl = "https://script.google.com/macros/s/AKfycbyeGX5yjuDCwhA3o0Rr8w8_WMb9sfFohT2OLpyW89A8qNvhnUGI0OKTehJhDXa97f12WA/exec";
 const imageLightbox = document.getElementById("imageLightbox");
 const lightboxImage = document.getElementById("lightboxImage");
 const lightboxVideo = document.getElementById("lightboxVideo");
@@ -18,6 +22,8 @@ const lightboxCaption = document.getElementById("lightboxCaption");
 const mediaVideoStatus = document.getElementById("mediaVideoStatus");
 const closeImageLightboxBtn = document.getElementById("closeImageLightbox");
 let lastFocusedMediaTrigger = null;
+let pendingSubmissionNonce = "";
+let submissionTimeout = null;
 
 document.querySelectorAll(".team-photo").forEach(function (image) {
     function hideMissingPhoto() {
@@ -266,10 +272,64 @@ document.addEventListener("keydown", function (e) {
 // form submit korle message ta dekhay
 inquiryForm.addEventListener("submit", function (e) {
     e.preventDefault();
+
+    if (pendingSubmissionNonce) {
+        return;
+    }
+
+    const nonceBytes = window.crypto.getRandomValues(new Uint8Array(16));
+    const nonce = Array.from(nonceBytes, function (byte) {
+        return byte.toString(16).padStart(2, "0");
+    }).join("");
+
+    pendingSubmissionNonce = nonce;
+    submissionNonceInput.value = nonce;
+    formSubmitButton.disabled = true;
+    inquiryForm.action = googleSheetsWebAppUrl;
+    inquiryForm.method = "post";
+    inquiryForm.target = formSubmissionFrame.name;
+    inquiryForm.submit();
     closeModal();
-    inquiryForm.reset();
+    toastBox.textContent = "Sending your request...";
     toastBox.classList.add("show");
-    setTimeout(function () {
+
+    submissionTimeout = window.setTimeout(function () {
+        if (pendingSubmissionNonce !== nonce) {
+            return;
+        }
+
+        pendingSubmissionNonce = "";
+        formSubmitButton.disabled = false;
+        toastBox.textContent = "No confirmation received. Check the Sheet before retrying.";
+        toastBox.classList.add("show");
+    }, 20000);
+});
+
+window.addEventListener("message", function (event) {
+    const result = event.data;
+    const isGoogleScriptOrigin = /^https:\/\/(?:script\.google\.com|[a-z0-9-]+\.script\.googleusercontent\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/.test(event.origin);
+    if (
+        !isGoogleScriptOrigin ||
+        !result ||
+        result.type !== "media-point-form-result" ||
+        result.nonce !== pendingSubmissionNonce
+    ) {
+        return;
+    }
+
+    window.clearTimeout(submissionTimeout);
+    pendingSubmissionNonce = "";
+    formSubmitButton.disabled = false;
+    toastBox.textContent = result.success
+        ? "Your request was saved successfully."
+        : result.message || "Could not save your request. Please try again.";
+
+    if (result.success) {
+        inquiryForm.reset();
+    }
+
+    toastBox.classList.add("show");
+    window.setTimeout(function () {
         toastBox.classList.remove("show");
-    }, 3000);
+    }, 4000);
 });
